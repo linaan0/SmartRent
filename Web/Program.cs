@@ -1,4 +1,4 @@
-
+using Domain.Config;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +23,8 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();   // potrebna za app.MapRazorPages()
 
+builder.Services.Configure<PaymentSettings>(
+    builder.Configuration.GetSection("PaymentSettings"));
 
 var app = builder.Build();
 

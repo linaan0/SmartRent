@@ -6,5 +6,6 @@ public enum NotificationType
     ListingInterest,
     NewMatchingListing,
     PaymentConfirmation,
-    ReviewReceived
+    ReviewReceived,
+    InterestStatusChanged
 }
