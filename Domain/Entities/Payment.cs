@@ -24,4 +24,9 @@ public class Payment
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
+    
+    public Guid ReceiverId { get; set; }
+    public User Receiver { get; set; } = null!;
+    
+    public string? FailureReason { get; set; }
 }

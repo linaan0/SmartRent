@@ -1,16 +1,13 @@
 namespace Domain.Entities;
 
 using Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 
-public class User
+// Id, Email, PhoneNumber, UserName, PasswordHash... od IdentityUser<Guid>
+public class User : IdentityUser<Guid>
 {
-    public Guid Id { get; set; }
-
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
-
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
 
     public string? ProfilePictureUrl { get; set; }
 
