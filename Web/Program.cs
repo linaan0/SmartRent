@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Repository;
 using Web.Data;
+using Web.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,8 +25,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();   // potrebna za app.MapRazorPages()
 
 builder.Services.Configure<PaymentSettings>(
-    builder.Configuration.GetSection("PaymentSettings"));
+    builder.Configuration.GetSection("PaymentSettings")); 
 
+builder.Services.AddCommunicationServices();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

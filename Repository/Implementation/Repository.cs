@@ -90,7 +90,7 @@ public class Repository<T> : IRepository<T> where T : class
 
         if (orderBy != null)
         {
-            orderBy(query);
+            query = orderBy(query);
         }
 
         if (take.HasValue)
