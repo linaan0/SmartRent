@@ -51,6 +51,9 @@ public static class UserManagementServiceExtensions
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<AuthMapper>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<UserMapper>();
+        services.AddScoped<IFileUploadService, FileUploadService>();
 
         return services;
     }
