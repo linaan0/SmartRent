@@ -1,13 +1,16 @@
+
 using System.Text.Json.Serialization;
 using Domain.Config;
 using Microsoft.EntityFrameworkCore;
 using Repository;
+using Service.Implementation;
+using Service.Interface;
 using Web.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-                       throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
@@ -15,8 +18,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddControllersWithViews()
-    .AddJsonOptions(o =>
-        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddRazorPages();
 
@@ -36,6 +39,13 @@ builder.Services.Configure<PaymentSettings>(
 
 // Communication Services
 builder.Services.AddCommunicationServices();
+
+// Property Listings services
+builder.Services.AddScoped<IListingService, ListingService>();
+builder.Services.AddScoped<IListingSearchService, ListingSearchService>();
+builder.Services.AddScoped<IListingImageService, ListingImageService>();
+builder.Services.AddScoped<ISavedSearchService, SavedSearchService>();
+builder.Services.AddScoped<IListingInterestService, ListingInterestService>();
 
 var app = builder.Build();
 

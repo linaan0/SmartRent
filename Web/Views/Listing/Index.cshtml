@@ -1,0 +1,240 @@
+﻿
+@model Domain.Dto.ListingSearchResultDto
+
+@{
+    ViewData["Title"] = "Listings";
+}
+
+<div class="container mt-4">
+    <h2>Available Listings</h2>
+
+    <form method="get" asp-action="Index" class="card p-3 mb-4">
+        <h5>Search Filters</h5>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Location</label>
+                <input type="text" name="Location"
+                       value="@Context.Request.Query["Location"]"
+                       class="form-control" placeholder="City or address" />
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Minimum Price</label>
+                <input type="number" name="MinimumPrice"
+                       value="@Context.Request.Query["MinimumPrice"]"
+                       class="form-control" min="0" />
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Maximum Price</label>
+                <input type="number" name="MaximumPrice"
+                       value="@Context.Request.Query["MaximumPrice"]"
+                       class="form-control" min="0" />
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Minimum Rooms</label>
+                <input type="number" name="MinimumRooms"
+                       value="@Context.Request.Query["MinimumRooms"]"
+                       class="form-control" min="0" />
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Maximum Rooms</label>
+                <input type="number" name="MaximumRooms"
+                       value="@Context.Request.Query["MaximumRooms"]"
+                       class="form-control" min="0" />
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Minimum Area (m²)</label>
+                <input type="number" name="MinimumArea"
+                       value="@Context.Request.Query["MinimumArea"]"
+                       class="form-control" min="0" step="0.1" />
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Maximum Area (m²)</label>
+                <input type="number" name="MaximumArea"
+                       value="@Context.Request.Query["MaximumArea"]"
+                       class="form-control" min="0" step="0.1" />
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Property Type</label>
+                <select name="PropertyType" class="form-select">
+                    <option value="">All types</option>
+                    @foreach (var type in Enum.GetValues<Domain.Enums.PropertyType>())
+                    {
+                        <option value="@type"
+                                selected="@(Context.Request.Query["PropertyType"] == type.ToString())">
+                            @type
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Furnished</label>
+                <select name="IsFurnished" class="form-select">
+                    <option value="">Any</option>
+                    <option value="true" selected="@(Context.Request.Query["IsFurnished"] == "true")">Yes</option>
+                    <option value="false" selected="@(Context.Request.Query["IsFurnished"] == "false")">No</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Pets Allowed</label>
+                <select name="AllowsPets" class="form-select">
+                    <option value="">Any</option>
+                    <option value="true" selected="@(Context.Request.Query["AllowsPets"] == "true")">Yes</option>
+                    <option value="false" selected="@(Context.Request.Query["AllowsPets"] == "false")">No</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Smoking Allowed</label>
+                <select name="AllowsSmoking" class="form-select">
+                    <option value="">Any</option>
+                    <option value="true" selected="@(Context.Request.Query["AllowsSmoking"] == "true")">Yes</option>
+                    <option value="false" selected="@(Context.Request.Query["AllowsSmoking"] == "false")">No</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Sort By</label>
+                <select name="SortBy" class="form-select">
+                    <option value="date" selected="@(Context.Request.Query["SortBy"] == "date")">Publication Date</option>
+                    <option value="price" selected="@(Context.Request.Query["SortBy"] == "price")">Price</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Sort Direction</label>
+                <select name="SortDescending" class="form-select">
+                    <option value="true" selected="@(Context.Request.Query["SortDescending"] != "false")">Descending</option>
+                    <option value="false" selected="@(Context.Request.Query["SortDescending"] == "false")">Ascending</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear Filters</a>
+        </div>
+    </form>
+
+    <div class="d-flex justify-content-between mb-3">
+        <h5>Total listings: @Model.TotalCount</h5>
+
+        @if (User.IsInRole("Landlord"))
+        {
+            <a asp-action="Create" class="btn btn-success">Create Listing</a>
+        }
+
+        <a asp-controller="SavedSearch"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+            My Saved Searches
+        </a>
+    </div>
+
+    <div class="row">
+        @if (Model.Listings.Any())
+        {
+            @foreach (var listing in Model.Listings)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        @if (listing.Images.Any())
+                        {
+                            var primaryImage = listing.Images.FirstOrDefault(i => i.IsPrimary)
+                                ?? listing.Images.OrderBy(i => i.DisplayOrder).First();
+
+                            <img src="@primaryImage.ImageUrl"
+                                 class="card-img-top"
+                                 alt="@listing.Title"
+                                 style="height: 200px; object-fit: cover;" />
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title">@listing.Title</h5>
+                            <p>@listing.City, @listing.Address</p>
+                            <p><strong>Price:</strong> @listing.Price €</p>
+                            <p><strong>Area:</strong> @listing.Area m²</p>
+                            <p><strong>Rooms:</strong> @listing.NumberOfRooms</p>
+                            <p><strong>Published:</strong> @listing.CreatedAt.ToShortDateString()</p>
+
+                            <a asp-action="Details"
+                               asp-route-id="@listing.Id"
+                               class="btn btn-info">
+                                Details
+                            </a>
+
+                            @if (User.IsInRole("Landlord") &&
+                                 listing.OwnerId.ToString() ==
+                                 User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@listing.Id"
+                                   class="btn btn-warning">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@listing.Id"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-danger"
+                                            onclick="return confirm('Delete this listing?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No listings found matching your search.
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 0)
+    {
+        <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index"
+                   asp-all-route-data="Context.Request.Query.ToDictionary(q => q.Key, q => q.Value.ToString())"
+                   asp-route-Page="@(Model.Page - 1)"
+                   asp-route-PageSize="@Model.PageSize"
+                   class="btn btn-secondary">
+                    Previous
+                </a>
+            }
+
+            <span>Page @Model.Page of @Model.TotalPages</span>
+
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a asp-action="Index"
+                   asp-all-route-data="Context.Request.Query.ToDictionary(q => q.Key, q => q.Value.ToString())"
+                   asp-route-Page="@(Model.Page + 1)"
+                   asp-route-PageSize="@Model.PageSize"
+                   class="btn btn-secondary">
+                    Next
+                </a>
+            }
+        </div>
+    }
+</div>

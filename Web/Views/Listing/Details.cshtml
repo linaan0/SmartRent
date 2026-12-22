@@ -1,0 +1,184 @@
+﻿
+@model Domain.Entities.Listing
+
+@{
+    ViewData["Title"] = "Listing Details";
+
+    var isOwner = User.Identity!.IsAuthenticated &&
+        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+        == Model.OwnerId.ToString();
+}
+
+<div class="container mt-4">
+
+    <h2>@Model.Title</h2>
+
+    @if (TempData["InterestSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["InterestSuccess"]
+        </div>
+    }
+
+    @if (TempData["InterestError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["InterestError"]
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Property Information</h4>
+
+            <p><strong>Description:</strong> @Model.Description</p>
+            <p><strong>Price:</strong> @Model.Price €</p>
+            <p><strong>City:</strong> @Model.City</p>
+            <p><strong>Address:</strong> @Model.Address</p>
+            <p><strong>Area:</strong> @Model.Area m²</p>
+            <p><strong>Rooms:</strong> @Model.NumberOfRooms</p>
+            <p><strong>Bathrooms:</strong> @Model.NumberOfBathrooms</p>
+            <p><strong>Property Type:</strong> @Model.PropertyType</p>
+            <p><strong>Furnished:</strong> @(Model.IsFurnished ? "Yes" : "No")</p>
+            <p><strong>Pets Allowed:</strong> @(Model.AllowsPets ? "Yes" : "No")</p>
+            <p><strong>Smoking Allowed:</strong> @(Model.AllowsSmoking ? "Yes" : "No")</p>
+            <p><strong>Published:</strong> @Model.CreatedAt.ToShortDateString()</p>
+        </div>
+    </div>
+
+    <h4>Listing Images</h4>
+
+    <div class="row">
+        @foreach (var image in Model.Images.OrderBy(i => i.DisplayOrder))
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <img src="@image.ImageUrl"
+                         class="card-img-top"
+                         alt="Listing image"
+                         style="height: 220px; object-fit: cover;" />
+
+                    <div class="card-body">
+                        @if (image.IsPrimary)
+                        {
+                            <span class="badge bg-success">Primary Image</span>
+                        }
+
+                        @if (isOwner)
+                        {
+                            @if (!image.IsPrimary)
+                            {
+                                <form asp-controller="ListingImage"
+                                      asp-action="SetPrimary"
+                                      method="post"
+                                      class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="imageId" value="@image.Id" />
+                                    <input type="hidden" name="listingId" value="@Model.Id" />
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Set as Primary
+                                    </button>
+                                </form>
+                            }
+
+                            <form asp-controller="ListingImage"
+                                  asp-action="Delete"
+                                  method="post"
+                                  class="mt-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="imageId" value="@image.Id" />
+                                <input type="hidden" name="listingId" value="@Model.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Delete this image?')">
+                                    Delete Image
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (isOwner)
+    {
+        <div class="card mt-3 mb-4">
+            <div class="card-body">
+                <h4>Add New Image</h4>
+
+                <form asp-controller="ListingImage" asp-action="Add" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="listingId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Image URL</label>
+                        <input type="text" name="ImageUrl"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Display Order</label>
+                        <input type="number" name="DisplayOrder"
+                               class="form-control" value="0" />
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="IsPrimary"
+                               value="true" class="form-check-input" />
+                        <label class="form-check-label">
+                            Set as primary image
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Add Image
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Renter") && !isOwner)
+    {
+        <div class="card mt-4 mb-4">
+            <div class="card-body">
+                <h4>Send Interest</h4>
+
+                <p>Interested in renting this property? Send a message to the landlord.</p>
+
+                <form asp-controller="ListingInterest"
+                      asp-action="Send"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="listingId"
+                           value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea name="Message"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Write a message to the landlord..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Send Interest
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <a asp-controller="Listing"
+       asp-action="Index"
+       class="btn btn-secondary mb-4">
+        Back to Listings
+    </a>
+
+</div>
