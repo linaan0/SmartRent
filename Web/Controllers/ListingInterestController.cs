@@ -6,7 +6,7 @@ using Service.Interface;
 
 namespace Web.Controllers;
 
-[Authorize(Roles = "Renter")]
+[Authorize(Roles = "Tenant")]
 public class ListingInterestController : Controller
 {
     private readonly IListingInterestService _interestService;

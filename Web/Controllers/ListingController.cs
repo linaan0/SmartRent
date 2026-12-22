@@ -28,14 +28,14 @@ public class ListingController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = "Landlord")]
+    [Authorize(Roles = "Owner")]
     public IActionResult Create()
     {
         return View();
     }
 
     [HttpPost]
-    [Authorize(Roles = "Landlord")]
+    [Authorize(Roles = "Owner")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateListingDto dto)
     {
@@ -62,7 +62,7 @@ public class ListingController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = "Landlord")]
+    [Authorize(Roles = "Owner")]
     public async Task<IActionResult> Edit(Guid id)
     {
         var listing = await _listingService.GetListingById(id);
@@ -97,7 +97,7 @@ public class ListingController : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Landlord")]
+    [Authorize(Roles = "Owner")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, UpdateListingDto dto)
     {
@@ -115,7 +115,7 @@ public class ListingController : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Landlord")]
+    [Authorize(Roles = "Owner")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {

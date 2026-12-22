@@ -6,7 +6,7 @@ using Service.Interface;
 
 namespace Web.Controllers;
 
-[Authorize(Roles = "Landlord")]
+[Authorize(Roles = "Owner")]
 public class ListingImageController : Controller
 {
     private readonly IListingImageService _imageService;
