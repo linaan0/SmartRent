@@ -1,131 +1,61 @@
 ﻿using System.Security.Claims;
 using Domain.Dto;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service.Interface;
+using Web.Response;
 
 namespace Web.Controllers;
 
-public class ListingController : Controller
+[ApiController]
+[Route("api/listings")]
+public class ListingController(
+    IListingService listingService,
+    IListingSearchService listingSearchService) : ControllerBase
 {
-    private readonly IListingService _listingService;
-    private readonly IListingSearchService _listingSearchService;
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public ListingController(
-        IListingService listingService,
-        IListingSearchService listingSearchService)
+    //Prebaruvanje na aktivni oglasi
+    [HttpGet]
+    public async Task<IActionResult> Search([FromQuery] ListingSearchDto searchDto)
     {
-        _listingService = listingService;
-        _listingSearchService = listingSearchService;
+        var result = await listingSearchService.SearchListings(searchDto);
+        return Ok(ListingSearchResponse.From(result));
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Index(ListingSearchDto searchDto)
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _listingSearchService.SearchListings(searchDto);
+        var listing = await listingService.GetListingById(id);
+        if (listing == null) return NotFound();
 
-        return View(result);
-    }
+        // neaktiven oglas go gleda samo sopstvenikot
+        var isOwner = User.FindFirstValue(ClaimTypes.NameIdentifier) == listing.OwnerId.ToString();
+        if (listing.Status != ListingStatus.Active && !isOwner) return NotFound();
 
-    [HttpGet]
-    [Authorize(Roles = "Owner")]
-    public IActionResult Create()
-    {
-        return View();
+        return Ok(ListingResponse.From(listing));
     }
 
     [HttpPost]
-    [Authorize(Roles = "Owner")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateListingDto dto)
+    [Authorize(Roles = nameof(UserRole.Owner))]
+    public async Task<IActionResult> Create([FromBody] CreateListingDto dto)
     {
-        if (!ModelState.IsValid)
-            return View(dto);
-
-        var userId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        await _listingService.CreateListing(dto, userId);
-
-        return RedirectToAction(nameof(Index));
+        var listing = await listingService.CreateListing(dto, UserId);
+        return CreatedAtAction(nameof(GetById), new { id = listing.Id }, ListingResponse.From(listing));
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Details(Guid id)
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Owner))]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateListingDto dto)
     {
-        var listing = await _listingService.GetListingById(id);
-
-        if (listing == null)
-            return NotFound();
-
-        return View(listing);
+        return await listingService.UpdateListing(id, dto, UserId) ? NoContent() : NotFound();
     }
 
-    [HttpGet]
-    [Authorize(Roles = "Owner")]
-    public async Task<IActionResult> Edit(Guid id)
-    {
-        var listing = await _listingService.GetListingById(id);
-
-        if (listing == null)
-            return NotFound();
-
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        if (listing.OwnerId != userId)
-            return Forbid();
-
-        var dto = new UpdateListingDto
-        {
-            Title = listing.Title,
-            Description = listing.Description,
-            Price = listing.Price,
-            Address = listing.Address,
-            City = listing.City,
-            Latitude = listing.Latitude,
-            Longitude = listing.Longitude,
-            Area = listing.Area,
-            NumberOfRooms = listing.NumberOfRooms,
-            NumberOfBathrooms = listing.NumberOfBathrooms,
-            PropertyType = listing.PropertyType,
-            IsFurnished = listing.IsFurnished,
-            AllowsPets = listing.AllowsPets,
-            AllowsSmoking = listing.AllowsSmoking
-        };
-
-        return View(dto);
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Owner")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, UpdateListingDto dto)
-    {
-        if (!ModelState.IsValid)
-            return View(dto);
-
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var updated = await _listingService.UpdateListing(id, dto, userId);
-
-        if (!updated)
-            return NotFound();
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [Authorize(Roles = "Owner")]
-    [ValidateAntiForgeryToken]
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Owner))]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var deleted = await _listingService.DeleteListing(id, userId);
-
-        if (!deleted)
-            return NotFound();
-
-        return RedirectToAction(nameof(Index));
+        return await listingService.DeleteListing(id, UserId) ? NoContent() : NotFound();
     }
 }
