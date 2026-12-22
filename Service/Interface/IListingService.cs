@@ -1,4 +1,4 @@
-﻿using Domain.Dto;
+using Domain.Dto;
 using Domain.Entities;
 
 namespace Service.Interface;
@@ -12,4 +12,6 @@ public interface IListingService
     Task<bool> DeleteListing(Guid id, Guid ownerId);
 
     Task<Listing?> GetListingById(Guid id);
+
+    Task<bool> SetStatus(Guid id, Domain.Enums.ListingStatus status, Guid ownerId);
 }

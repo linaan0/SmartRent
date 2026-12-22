@@ -1,4 +1,4 @@
-﻿
+
 using Domain.Dto;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -27,8 +27,8 @@ public class ListingSearchService : IListingSearchService
         if (!string.IsNullOrWhiteSpace(searchDto.Location))
         {
             query = query.Where(l =>
-                l.City.Contains(searchDto.Location) ||
-                l.Address.Contains(searchDto.Location));
+                l.City.ToLower().Contains(searchDto.Location.ToLower()) ||
+                l.Address.ToLower().Contains(searchDto.Location.ToLower()));
         }
 
         if (searchDto.MinimumPrice.HasValue)
@@ -98,3 +98,4 @@ public class ListingSearchService : IListingSearchService
         };
     }
 }
+

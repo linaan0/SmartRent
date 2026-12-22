@@ -1,4 +1,4 @@
-﻿
+
 using Domain.Dto;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -91,5 +91,19 @@ public class ListingService : IListingService
             .Include(l => l.Images)
             .Include(l => l.Owner)
             .FirstOrDefaultAsync(l => l.Id == id);
+    }
+
+    public async Task<bool> SetStatus(Guid id, Domain.Enums.ListingStatus status, Guid ownerId)
+    {
+        var listing = await _context.Listings.FindAsync(id);
+
+        if (listing == null || listing.OwnerId != ownerId)
+            return false;
+
+        listing.Status = status;
+        listing.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }

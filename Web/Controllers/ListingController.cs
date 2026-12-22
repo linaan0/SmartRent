@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Domain.Dto;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -57,5 +57,13 @@ public class ListingController(
     public async Task<IActionResult> Delete(Guid id)
     {
         return await listingService.DeleteListing(id, UserId) ? NoContent() : NotFound();
+    }
+
+    [HttpPut("{id:guid}/status")]
+    [Authorize(Roles = nameof(UserRole.Owner))]
+    public async Task<IActionResult> SetStatus(Guid id, [FromQuery] ListingStatus status)
+    {
+        if (!Enum.IsDefined(status)) return BadRequest();
+        return await listingService.SetStatus(id, status, UserId) ? NoContent() : NotFound();
     }
 }
