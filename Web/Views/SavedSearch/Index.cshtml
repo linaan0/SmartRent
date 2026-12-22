@@ -1,0 +1,181 @@
+﻿
+@model IEnumerable<Domain.Entities.SavedSearch>
+
+@{
+    ViewData["Title"] = "Saved Searches";
+}
+
+<div class="container mt-4">
+    <h2>My Saved Searches</h2>
+
+    <div class="card mt-3 mb-4">
+        <div class="card-body">
+            <h4>Save New Search</h4>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Search Name</label>
+                    <input type="text" name="Name"
+                           class="form-control"
+                           placeholder="e.g. Apartments in Skopje"
+                           required />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="Location"
+                               class="form-control"
+                               placeholder="City or address" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Minimum Price</label>
+                        <input type="number" name="MinimumPrice"
+                               class="form-control" min="0" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Maximum Price</label>
+                        <input type="number" name="MaximumPrice"
+                               class="form-control" min="0" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Minimum Rooms</label>
+                        <input type="number" name="MinimumRooms"
+                               class="form-control" min="0" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Maximum Rooms</label>
+                        <input type="number" name="MaximumRooms"
+                               class="form-control" min="0" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Minimum Area (m²)</label>
+                        <input type="number" name="MinimumArea"
+                               class="form-control" min="0" step="0.1" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Maximum Area (m²)</label>
+                        <input type="number" name="MaximumArea"
+                               class="form-control" min="0" step="0.1" />
+                    </div>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input type="checkbox" name="IsFurnished"
+                           value="true" class="form-check-input" />
+                    <label class="form-check-label">Furnished</label>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input type="checkbox" name="AllowsPets"
+                           value="true" class="form-check-input" />
+                    <label class="form-check-label">Pets allowed</label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="AllowsSmoking"
+                           value="true" class="form-check-input" />
+                    <label class="form-check-label">Smoking allowed</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h4>Saved Searches</h4>
+
+    @if (!Model.Any())
+    {
+        <p>You have no saved searches yet.</p>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var search in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5>@search.Name</h5>
+
+                            <p>
+                                <strong>Location:</strong>
+                                @(search.Location ?? "Any")
+                            </p>
+
+                            <p>
+                                <strong>Price:</strong>
+                                @(search.MinimumPrice?.ToString() ?? "Any")
+                                -
+                                @(search.MaximumPrice?.ToString() ?? "Any")
+                            </p>
+
+                            <p>
+                                <strong>Rooms:</strong>
+                                @(search.MinimumRooms?.ToString() ?? "Any")
+                                -
+                                @(search.MaximumRooms?.ToString() ?? "Any")
+                            </p>
+
+                            <p>
+                                <strong>Area:</strong>
+                                @(search.MinimumArea?.ToString() ?? "Any")
+                                -
+                                @(search.MaximumArea?.ToString() ?? "Any") m²
+                            </p>
+
+                            <p>
+                                <strong>Furnished:</strong>
+                                @(search.IsFurnished.HasValue
+                                    ? (search.IsFurnished.Value ? "Yes" : "No")
+                                    : "Any")
+                            </p>
+
+                            <p>
+                                <strong>Pets allowed:</strong>
+                                @(search.AllowsPets.HasValue
+                                    ? (search.AllowsPets.Value ? "Yes" : "No")
+                                    : "Any")
+                            </p>
+
+                            <p>
+                                <strong>Smoking allowed:</strong>
+                                @(search.AllowsSmoking.HasValue
+                                    ? (search.AllowsSmoking.Value ? "Yes" : "No")
+                                    : "Any")
+                            </p>
+
+                            <form asp-action="Delete"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this saved search?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@search.Id" />
+
+                                <button type="submit" class="btn btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <a asp-controller="Listing"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back to Listings
+    </a>
+</div>
