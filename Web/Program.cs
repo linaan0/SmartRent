@@ -1,9 +1,11 @@
-
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Repository;
 using Web.Data;
+using Repository.Interface;
+using Service.Interface;
+using Service.Implementation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,8 +22,17 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();   // potrebna za app.MapRazorPages()
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddRazorPages();
+builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IRoommateProfileService, RoommateProfileService>();
+builder.Services.AddScoped<IRoommateMatchingService, RoommateMatchingService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 
 var app = builder.Build();
@@ -30,6 +41,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 else
 {
@@ -41,6 +55,7 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -49,6 +64,7 @@ app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+app.MapControllers();
 
 app.MapRazorPages()
     .WithStaticAssets();
