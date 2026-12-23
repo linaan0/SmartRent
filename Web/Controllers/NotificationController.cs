@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Service.Interface;
 using Web.Mapper;
 using Web.Request;
 
 namespace Web.Controllers;
 
-// !! koga ke ima JWT najava, da ne zaboravam da stavam [Authorize]
+[Authorize]
 [ApiController]
 [Route("api/notifications")]
 public class NotificationController : ControllerBase
