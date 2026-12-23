@@ -3,60 +3,34 @@ using Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service.Interface;
+using Web.Response;
 
 namespace Web.Controllers;
 
 [Authorize]
-public class SavedSearchController : Controller
+[ApiController]
+[Route("api/saved-searches")]
+public class SavedSearchController(ISavedSearchService savedSearchService) : ControllerBase
 {
-    private readonly ISavedSearchService _savedSearchService;
-
-    public SavedSearchController(ISavedSearchService savedSearchService)
-    {
-        _savedSearchService = savedSearchService;
-    }
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> GetAll()
     {
-        var userId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        var searches = await _savedSearchService.GetSavedSearches(userId);
-
-        return View(searches);
+        var searches = await savedSearchService.GetSavedSearches(UserId);
+        return Ok(searches.Select(SavedSearchResponse.From));
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateSavedSearchDto dto)
+    public async Task<IActionResult> Create([FromBody] CreateSavedSearchDto dto)
     {
-        if (!ModelState.IsValid)
-            return RedirectToAction(nameof(Index));
-
-        var userId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        await _savedSearchService.CreateSavedSearch(dto, userId);
-
-        return RedirectToAction(nameof(Index));
+        var search = await savedSearchService.CreateSavedSearch(dto, UserId);
+        return Ok(SavedSearchResponse.From(search));
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var userId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
-
-        var deleted = await _savedSearchService.DeleteSavedSearch(id, userId);
-
-        if (!deleted)
-            return NotFound();
-
-        return RedirectToAction(nameof(Index));
+        return await savedSearchService.DeleteSavedSearch(id, UserId) ? NoContent() : NotFound();
     }
 }

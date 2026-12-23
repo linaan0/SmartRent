@@ -1,57 +1,37 @@
 ﻿using System.Security.Claims;
 using Domain.Dto;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service.Interface;
+using Web.Response;
 
 namespace Web.Controllers;
 
-[Authorize(Roles = "Renter")]
-public class ListingInterestController : Controller
+[ApiController]
+[Route("api/listings/{listingId:guid}/interests")]
+public class ListingInterestController(IListingInterestService interestService) : ControllerBase
 {
-    private readonly IListingInterestService _interestService;
-
-    public ListingInterestController(
-        IListingInterestService interestService)
-    {
-        _interestService = interestService;
-    }
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Send(
-        Guid listingId,
-        CreateListingInterestDto dto)
+    [Authorize(Roles = nameof(UserRole.Tenant))]
+    public async Task<IActionResult> Send(Guid listingId, [FromBody] CreateListingInterestDto dto)
     {
-        var userId = Guid.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!
-        );
+        if (await interestService.SendInterest(listingId, UserId, dto)) return NoContent();
 
-        var result = await _interestService.SendInterest(
-            listingId,
-            userId,
-            dto
-        );
-
-        if (!result)
+        return BadRequest(new
         {
-            TempData["InterestError"] =
-                "You cannot send interest for this listing. You may have already sent an interest.";
+            errors = new[] { "You cannot send interest for this listing. You may have already sent one." }
+        });
+    }
 
-            return RedirectToAction(
-                "Details",
-                "Listing",
-                new { id = listingId }
-            );
-        }
-
-        TempData["InterestSuccess"] =
-            "Your interest has been sent successfully!";
-
-        return RedirectToAction(
-            "Details",
-            "Listing",
-            new { id = listingId }
-        );
+    // samo sopstvenikot na oglasot gi gleda interesite
+    [HttpGet]
+    [Authorize(Roles = nameof(UserRole.Owner))]
+    public async Task<IActionResult> GetAll(Guid listingId)
+    {
+        var interests = await interestService.GetInterests(listingId, UserId);
+        return interests == null ? NotFound() : Ok(interests.Select(ListingInterestResponse.From));
     }
 }

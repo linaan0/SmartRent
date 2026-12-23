@@ -1,4 +1,4 @@
-﻿
+
 using Domain.Dto;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -26,9 +26,18 @@ public class ListingSearchService : IListingSearchService
 
         if (!string.IsNullOrWhiteSpace(searchDto.Location))
         {
+            // SQLite pretvora mali/golemi samo za latinica, pa za kirilica probuvame povekje oblici
+            var raw = searchDto.Location.Trim();
+            var lower = raw.ToLower();
+            var upper = raw.ToUpper();
+            var title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(lower);
+            var first = char.ToUpper(lower[0]) + lower[1..];
+
             query = query.Where(l =>
-                l.City.Contains(searchDto.Location) ||
-                l.Address.Contains(searchDto.Location));
+                l.City.ToLower().Contains(lower) || l.City.Contains(raw) || l.City.Contains(upper) ||
+                l.City.Contains(title) || l.City.Contains(first) ||
+                l.Address.ToLower().Contains(lower) || l.Address.Contains(raw) || l.Address.Contains(upper) ||
+                l.Address.Contains(title) || l.Address.Contains(first));
         }
 
         if (searchDto.MinimumPrice.HasValue)
@@ -98,3 +107,5 @@ public class ListingSearchService : IListingSearchService
         };
     }
 }
+
+

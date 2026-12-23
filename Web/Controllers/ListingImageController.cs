@@ -1,60 +1,34 @@
 ﻿using System.Security.Claims;
 using Domain.Dto;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service.Interface;
 
 namespace Web.Controllers;
 
-[Authorize(Roles = "Landlord")]
-public class ListingImageController : Controller
+[ApiController]
+[Route("api/listings")]
+[Authorize(Roles = nameof(UserRole.Owner))]
+public class ListingImageController(IListingImageService imageService) : ControllerBase
 {
-    private readonly IListingImageService _imageService;
+    private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public ListingImageController(IListingImageService imageService)
+    [HttpPost("{listingId:guid}/images")]
+    public async Task<IActionResult> Add(Guid listingId, [FromBody] CreateListingImageDto dto)
     {
-        _imageService = imageService;
+        return await imageService.AddImage(listingId, dto, UserId) ? NoContent() : NotFound();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add(Guid listingId, CreateListingImageDto dto)
+    [HttpDelete("images/{imageId:guid}")]
+    public async Task<IActionResult> Delete(Guid imageId)
     {
-        var ownerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var result = await _imageService.AddImage(listingId, dto, ownerId);
-
-        if (!result)
-            return NotFound();
-
-        return RedirectToAction("Details", "Listing", new { id = listingId });
+        return await imageService.DeleteImage(imageId, UserId) ? NoContent() : NotFound();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(Guid imageId, Guid listingId)
+    [HttpPut("images/{imageId:guid}/primary")]
+    public async Task<IActionResult> SetPrimary(Guid imageId)
     {
-        var ownerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var result = await _imageService.DeleteImage(imageId, ownerId);
-
-        if (!result)
-            return NotFound();
-
-        return RedirectToAction("Details", "Listing", new { id = listingId });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetPrimary(Guid imageId, Guid listingId)
-    {
-        var ownerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var result = await _imageService.SetPrimaryImage(imageId, ownerId);
-
-        if (!result)
-            return NotFound();
-
-        return RedirectToAction("Details", "Listing", new { id = listingId });
+        return await imageService.SetPrimaryImage(imageId, UserId) ? NoContent() : NotFound();
     }
 }

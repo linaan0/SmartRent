@@ -56,4 +56,19 @@ public class ListingInterestService : IListingInterestService
 
         return true;
     }
+    public async Task<List<ListingInterest>?> GetInterests(Guid listingId, Guid ownerId)
+    {
+        var isOwner = await _context.Listings
+            .AnyAsync(l => l.Id == listingId && l.OwnerId == ownerId);
+
+        if (!isOwner)
+            return null;
+
+        return await _context.ListingInterests
+            .AsNoTracking()
+            .Include(i => i.User)
+            .Where(i => i.ListingId == listingId)
+            .OrderByDescending(i => i.CreatedAt)
+            .ToListAsync();
+    }
 }
