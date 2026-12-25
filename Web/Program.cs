@@ -1,7 +1,7 @@
-
 using System.Text.Json.Serialization;
 using Domain.Config;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Repository;
 using Service.Implementation;
 using Service.Interface;
@@ -22,8 +22,22 @@ builder.Services.AddControllersWithViews()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddRazorPages();
-
 builder.Services.AddProblemDetails();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins("http://localhost:5173")
@@ -47,11 +61,18 @@ builder.Services.AddScoped<IListingImageService, ListingImageService>();
 builder.Services.AddScoped<ISavedSearchService, SavedSearchService>();
 builder.Services.AddScoped<IListingInterestService, ListingInterestService>();
 
+// Roommate Matching & Reviews
+builder.Services.AddScoped<IRoommateProfileService, RoommateProfileService>();
+builder.Services.AddScoped<IRoommateMatchingService, RoommateMatchingService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 else
 {
