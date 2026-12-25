@@ -11,8 +11,8 @@ using Repository;
 namespace Web.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261221181425_AddCurrentEntities")]
-    partial class AddCurrentEntities
+    [Migration("20261222185214_AddListingFeatures")]
+    partial class AddListingFeatures
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

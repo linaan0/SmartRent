@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Web.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddCurrentEntities : Migration
+    public partial class AddListingFeatures : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

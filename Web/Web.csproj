@@ -26,4 +26,11 @@
       <ProjectReference Include="..\Service\Service.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Views\Listing\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Listing\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Listing\Edit.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Listing\Index.cshtml" />
+    </ItemGroup>
+
 </Project>
