@@ -29,4 +29,5 @@ public class Payment
     public User Receiver { get; set; } = null!;
     
     public string? FailureReason { get; set; }
+    public bool SimulateFailure { get; set; }
 }
