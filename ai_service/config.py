@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,6 +13,8 @@ class Settings(BaseSettings):
     jwt_audience: str = "SmartRentClient"
     auth_required: bool = True
     admin_roles: str = "Admin"
+
+    indexer: Literal["logging", "pgvector"] = "logging"
 
     chunk_size: int = 800
     chunk_overlap: int = 150

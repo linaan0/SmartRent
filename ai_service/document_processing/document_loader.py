@@ -28,6 +28,8 @@ def process_document(
 
     metadata = {"filename": filename, "file_type": get_extension(filename).lstrip(".")}
     chunks = chunk_pages(pages, document_id, metadata, chunk_size, chunk_overlap)
+    if not chunks:
+        raise EmptyDocumentError("The document has headings but no text under them.")
     return ProcessedDocument(
         chunks=chunks,
         page_count=len(raw_pages),
