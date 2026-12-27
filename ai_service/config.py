@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     indexer: Literal["logging", "pgvector"] = "logging"
 
+    min_chunk_chars: int = 40
     chunk_size: int = 800
     chunk_overlap: int = 150
     max_upload_mb: int = 10

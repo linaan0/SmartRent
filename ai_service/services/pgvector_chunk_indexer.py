@@ -8,8 +8,6 @@ if TYPE_CHECKING:
 
 
 class PgVectorChunkIndexer:
-    """Connects the document service to the vector store.
-    """
 
     def __init__(self, store: "VectorStore | None" = None):
         self._store = store
@@ -17,7 +15,7 @@ class PgVectorChunkIndexer:
     @property
     def store(self) -> "VectorStore":
         if self._store is None:
-            from database.vector_store import VectorStore  # heavy imports (numpy, psycopg)
+            from database.vector_store import VectorStore
 
             self._store = VectorStore()
         return self._store
