@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import LocationPicker from '../components/LocationPicker'
 import { Arrow, Message, PageHead } from '../components/ui'
 import { TYPES, FLAGS } from '../labels'
 
@@ -17,9 +18,7 @@ const FIELDS = [
   ['price', 'Месечна кирија (€)', { type: 'number', min: 1, max: 1000000, step: '0.01' }],
   ['area', 'Квадратура (m²)', { type: 'number', min: 1, max: 100000, step: 'any' }],
   ['numberOfRooms', 'Соби', { type: 'number', min: 1, max: 100 }],
-  ['numberOfBathrooms', 'Бањи', { type: 'number', min: 0, max: 100 }],
-  ['latitude', 'Географска ширина', { type: 'number', min: -90, max: 90, step: 'any' }],
-  ['longitude', 'Географска должина', { type: 'number', min: -180, max: 180, step: 'any' }]
+  ['numberOfBathrooms', 'Бањи', { type: 'number', min: 0, max: 100 }]
 ]
 
 export default function ListingForm({ id }) {
@@ -39,7 +38,7 @@ export default function ListingForm({ id }) {
     e.preventDefault()
     setError('')
     const body = Object.fromEntries(Object.keys(EMPTY).map(k =>
-      [k, FIELDS.some(([n, , a]) => n === k && a.type === 'number') ? Number(data[k]) : data[k]]))
+      [k, k === 'latitude' || k === 'longitude' || FIELDS.some(([n, , a]) => n === k && a.type === 'number') ? Number(data[k]) : data[k]]))
     try {
       if (id) await api(`/listings/${id}`, { method: 'PUT', body })
       const created = id ? null : await api('/listings', { method: 'POST', body })
@@ -62,6 +61,8 @@ export default function ListingForm({ id }) {
               {Object.entries(TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
+          <LocationPicker latitude={data.latitude} longitude={data.longitude} address={`${data.address}, ${data.city}`}
+            onChange={(latitude, longitude) => setData(d => ({ ...d, latitude, longitude }))} />
           <label className="wide">Опис<textarea required maxLength="4000" rows="5" value={data.description} onChange={e => set('description', e.target.value)} /></label>
           <div className="wide row">
             {Object.entries(FLAGS).map(([name, label]) =>

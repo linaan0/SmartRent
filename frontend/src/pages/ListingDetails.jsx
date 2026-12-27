@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, fileUrl } from '../api'
 import { useFavorites } from '../favorites'
+import MapView, { position } from '../components/MapView'
 import ImageManager from '../components/ImageManager'
 import Reviews from '../components/Reviews'
 import { Photo } from '../components/Art'
@@ -124,6 +125,15 @@ export default function ListingDetails({ auth }) {
           {rows.map(([k, v], i) => <li key={k}><span className="n">0{i + 1}</span><span>{k}</span><b>{v}</b></li>)}
         </ul>
       </section>
+
+      {position(listing) && (
+        <section className="wrap location">
+          <Eyebrow items={['Локација', listing.city]} />
+          <h2>Каде <em>се наоѓа</em></h2>
+          <MapView listings={[listing]} zoom={position(listing).exact ? 15 : 12} />
+          {!position(listing).exact && <p className="hint">Приближна локација: сопственикот не ја означил точната адреса.</p>}
+        </section>
+      )}
 
       {auth?.role === 'Tenant' && !isOwner && (
         <section className="band beige">

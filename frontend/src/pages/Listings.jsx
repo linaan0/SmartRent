@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useFavorites } from '../favorites'
+import ListingCard from '../components/ListingCard'
+import MapView, { position } from '../components/MapView'
 import { Arrow, Heart, Message, PageHead, Pager } from '../components/ui'
 import { TYPES, FLAGS, money } from '../labels'
 
@@ -88,12 +90,14 @@ export default function Listings({ auth }) {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [favorites, toggle] = useFavorites()
+  const [view, setView] = useState('map')
+  const [active, setActive] = useState(null)
   const query = params.toString()
 
   useEffect(() => {
     let current = true
     setError('')
-    api(`/listings?pageSize=10&${query}`)
+    api(`/listings?pageSize=12&${query}`)
       .then(r => current && setResult(r))
       .catch(e => current && setError(e.message))
     return () => { current = false }
@@ -148,6 +152,10 @@ export default function Listings({ auth }) {
           <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Сите ({result?.totalCount ?? '…'})</button>
           <button className={tab === 'saved' ? 'on' : ''} onClick={() => setTab('saved')}>Омилени ({favorites.length})</button>
           <span className="spacer" />
+          <div className="views" role="group" aria-label="Приказ">
+            <button aria-pressed={view === 'map'} onClick={() => setView('map')}>Картички и мапа</button>
+            <button aria-pressed={view === 'table'} onClick={() => setView('table')}>Табела</button>
+          </div>
           {tab === 'all' && (
             <select aria-label="Сортирање" value={sort} onChange={e => changeSort(e.target.value)}>
               {Object.entries(SORTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -156,7 +164,21 @@ export default function Listings({ auth }) {
         </div>
         {!rows && !error && <p className="empty">Се вчитува…</p>}
         {rows?.length === 0 && <p className="empty">{tab === 'saved' ? 'Немаш омилени огласи.' : 'Нема огласи за овие филтри.'}</p>}
-        {rows?.length > 0 && <Table listings={rows} favorites={favorites} toggle={toggle} />}
+        {rows?.length > 0 && view === 'table' && <Table listings={rows} favorites={favorites} toggle={toggle} />}
+        {rows?.length > 0 && view === 'map' && (
+          <div className="with-map">
+            <div className="cards">
+              {rows.map(l => <ListingCard key={l.id} listing={l} favorite={favorites.includes(l.id)} onFavorite={toggle} onHover={setActive} />)}
+            </div>
+            <aside>
+              <MapView listings={rows} active={active} />
+              <p className="hint">
+                {rows.some(l => position(l)?.exact === false) && 'Ознаките со испрекината рамка се приближни (центар на градот). '}
+                {rows.some(l => !position(l)) && 'Некои огласи немаат локација на мапата.'}
+              </p>
+            </aside>
+          </div>
+        )}
         {tab === 'all' && result && <Pager page={result.page} totalPages={result.totalPages} onPage={p => setParams({ ...all, page: p })} />}
       </section>
     </>

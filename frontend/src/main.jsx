@@ -11,6 +11,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import './styles.css'
 import { api, getAuth, setAuth } from './api'
 import { useFavorites } from './favorites'
+import ChatWidget from './components/ChatWidget'
 import { Arrow, Heart } from './components/ui'
 import { ROLES } from './labels'
 import Home from './pages/Home'
@@ -144,6 +145,7 @@ function App() {
         </Routes>
       </main>
       <Footer />
+      <ChatWidget />
     </>
   )
 }
